@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春山待婧来 - 霸道总裁小说</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'SimSun', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a29bfe;
+            margin-bottom: 10px;
+        }
+        
+        .author {
+            color: #6c5ce7;
+            font-style: italic;
+        }
+        
+        .page-container {
+            position: relative;
+            min-height: 600px;
+            perspective: 1000px;
+        }
+        
+        .page {
+            position: absolute;
+            width: 100%;
+            padding: 40px;
+            background: rgba(25, 25, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+                        0 0 20px rgba(72, 219, 251, 0.1);
+            border: 1px solid rgba(72, 219, 251, 0.2);
+            opacity: 0;
+            transform: translateY(30px) rotateX(10deg);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .page.active {
+            opacity: 1;
+            transform: translateY(0) rotateX(0);
+            z-index: 10;
+        }
+        
+        .page-title {
+            font-size: 2.2rem;
+            color: #00cec9;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(0, 206, 201, 0.3);
+            text-align: center;
+        }
+        
+        .content {
+            font-size: 1.1rem;
+            line-height: 2.2;
+            text-indent: 2em;
+            flex: 1;
+        }
+        
+        .highlight {
+            color: #fdcb6e;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(253, 203, 110, 0.5);
+        }
+        
+        .emotion-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .emotion-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 8px;
+            background: #444;
+            transition: all 0.3s ease;
+        }
+        
+        .emotion-dot.active {
+            transform: scale(1.5);
+            box-shadow: 0 0 15px currentColor;
+        }
+        
+        .joy { background: #fdcb6e; }
+        .sorrow { background: #d63031; }
+        .love { background: #e84393; }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            background: rgba(72, 219, 251, 0.2);
+            color: #48dbfb;
+            border: 1px solid rgba(72, 219, 251, 0.5);
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(72, 219, 251, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 219, 251, 0.3);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+        
+        .character-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .character {
+            background: rgba(52, 73, 94, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            width: 45%;
+            margin-bottom: 20px;
+            border: 1px solid rgba(52, 73, 94, 0.5);
+        }
+        
+        .character-name {
+            font-size: 1.4rem;
+            color: #00b894;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .three-joys, .three-falls {
+            margin: 25px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border-left: 4px solid #00b894;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            color: #0984e3;
+            margin: 20px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #0984e3;
+        }
+        
+        .emotion-wave {
+            height: 6px;
+            background: linear-gradient(90deg, 
+                #d63031 0%, #fdcb6e 25%, #00b894 50%, #0984e3 75%, #6c5ce7 100%);
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .wave-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: rgba(255, 255, 255, 0.8);
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .page {
+                padding: 25px;
+            }
+            
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                font-size: 1rem;
+            }
+            
+            .character {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header>
+            <h1>春山待婧来</h1>
+            <p class="subtitle">一段关于爱与释怀的深情故事</p>
+            <p class="author">—— 韩氏物语</p>
+        </header>
+        
+        <div class="page-container">
+            <!-- 第一页：封面 -->
+            <div class="page active" id="page-0">
+                <h2 class="page-title">序章 · 初遇</h2>
+                <div class="content">
+                    <p>在那个人不计前嫌地去喜欢一个人的时候，不是突然想当坏人，而是被逼无奈用了所有方法离开那个女生，却真的动了情。</p>
+                    <br>
+                    <p>那位姓韩的年轻人，总说自己偏爱万物复苏的季节。每当春风拂面，他总会想起那个眉眼明亮、遇事比寻常人多几分沉静的赵姓姑娘。</p>
+                    <br>
+                    <p>他们的相遇，如同春天的第一缕阳光，温暖而耀眼。那时的他们还不知道，这段感情会经历怎样的波折，又会在彼此心中留下怎样深刻的印记。</p>
+                    <br>
+                    <p>韩记得第一次见到赵的情景。那是一个樱花纷飞的午后，她站在树下，微风轻拂她的长发，阳光透过花瓣洒在她的脸上，那一刻，时间仿佛静止了。</p>
+                </div>
+                
+                <div class="character-info">
+                    <div class="character">
+                        <h3 class="character-name">韩</h3>
+                        <p>姓韩的年轻人，偏爱万物复苏的季节，内心藏着不为人知的柔软。表面冷静克制，实则情感丰富，对爱情有着近乎执着的追求。</p>
+                    </div>
+                    <div class="character">
+                        <h3 class="character-name">赵婧</h3>
+                        <p>眉眼明亮的赵姓姑娘，遇事比寻常人多几分沉静。聪慧独立，内心坚韧，对待感情真挚而深沉，是韩生命中最特别的存在。</p>
+                    </div>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 0%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" disabled>
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第二页：三喜之一 -->
+            <div class="page" id="page-1">
+                <h2 class="page-title">第一喜 · 心动时刻</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy active"></div>
+                    <div class="emotion-dot sorrow"></div>
+                    <div class="emotion-dot love"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"你知道吗？春天是我最喜欢的季节。"</p>
+                    <br>
+                    <p>韩第一次向赵表达好感时，是在公司楼顶的天台。那天夜晚，城市灯火璀璨，他指着远处的樱花树说道。赵微微一笑，眼中闪烁着星光般的光芒。</p>
+                    <br>
+                    <p>"为什么特别喜欢春天呢？"赵轻声问道。</p>
+                    <br>
+                    <p>韩凝视着她的眼睛："因为春天代表着希望和重生，就像...遇见你的感觉。"</p>
+                    <br>
+                    <p>那一刻，两人心中都涌起了难以言喻的悸动。韩终于明白，自己一直在等待的，就是这样一个能让他心动的人。他想要的，不是一时兴起，而是更长久的时光。</p>
+                    <br>
+                    <p>从那天起，他们的关系迅速升温。韩开始每天为赵准备早餐，陪她加班到深夜，记住她所有的喜好和习惯。每一次相处，都让这份感情更加深厚。</p>
+                </div>
+                
+                <div class="three-joys">
+                    <h3 class="section-title">三喜之一：初识心动</h3>
+                    <p>当韩第一次意识到自己爱上赵的那一刻，他的世界仿佛被点亮了。那种纯粹的心动，让他重新相信了爱情的美好。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 20%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第三页：三喜之二 -->
+            <div class="page" id="page-2">
+                <h2 class="page-title">第二喜 · 深情相守</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy active"></div>
+                    <div class="emotion-dot sorrow"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"我想用余生，陪你走过每一个春天。"</p>
+                    <br>
+                    <p>经过半年的相处，韩和赵的感情愈发稳固。在一个春雨绵绵的夜晚，韩带着赵来到郊外的一片樱花林。雨水打湿了他们的衣衫，但他们毫不在意。</p>
+                    <br>
+                    <p>韩撑着伞，单膝跪地，拿出一枚精心挑选的戒指："赵婧，你愿意让我用一生的时间，去证明我对你的爱吗？"</p>
+                    <br>
+                    <p>赵的眼眶湿润了，她点点头，扑进韩的怀里。那一刻，所有的等待和付出都值得了。</p>
+                    <br>
+                    <p>他们开始规划未来，讨论婚房的装修风格，想象着孩子的模样。韩甚至在郊区买下了一片土地，打算种满樱花树，等到春天时，这里将成为最美的风景。</p>
+                    <br>
+                    <p>"等我们老了，就住在这里，每年春天一起看樱花，好吗？"韩紧紧握着赵的手说道。</p>
+                    <br>
+                    <p>赵笑着点头："好，一言为定。"</p>
+                </div>
+                
+                <div class="three-joys">
+                    <h3 class="section-title">三喜之二：许下承诺</h3>
+                    <p>当韩向赵求婚的那一刻，他感受到了前所未有的幸福。他知道，自己找到了此生最爱的人，愿意用一生去守护这份感情。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 40%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第四页：三喜之三 -->
+            <div class="page" id="page-3">
+                <h2 class="page-title">第三喜 · 爱的见证</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy active"></div>
+                    <div class="emotion-dot sorrow"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"我们的爱情，终将迎来最美好的结局。"</p>
+                    <br>
+                    <p>婚礼当天，天空飘着细雨，但这丝毫没有影响喜悦的氛围。韩站在教堂门口，看着身穿洁白婚纱的赵缓缓走来，他的心跳几乎要停止。</p>
+                    <br>
+                    <p>那一刻，他想起了他们相识的点点滴滴，从最初的相遇到如今的结合，每一步都走得如此不易却又如此珍贵。</p>
+                    <br>
+                    <p>交换戒指时，韩的声音有些颤抖："赵婧，谢谢你愿意成为我的妻子。我会用尽全力，让你幸福一辈子。"</p>
+                    <br>
+                    <p>赵含着泪微笑："韩，遇见你，是我今生最大的幸运。"</p>
+                    <br>
+                    <p>婚后的生活平静而美好。每个周末，他们都会去郊外的樱花林散步，规划着未来的家。韩的工作虽然繁忙，但他总会抽出时间陪伴赵。</p>
+                    <br>
+                    <p>然而，命运总是喜欢开玩笑。就在他们计划要孩子的第三个月，一场意外改变了这一切...</p>
+                </div>
+                
+                <div class="three-joys">
+                    <h3 class="section-title">三喜之三：终成眷属</h3>
+                    <p>当韩和赵在亲友见证下结为夫妻的那一刻，他感到无比满足。多年的等待终于修成正果，他以为这就是幸福的终点。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 60%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第五页：三落之一 -->
+            <div class="page" id="page-4">
+                <h2 class="page-title">第一落 · 命运转折</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"对不起，我必须离开你..."</p>
+                    <br>
+                    <p>那场车祸来得如此突然。赵在回家的路上遭遇严重车祸，虽然保住了性命，但医生告知她可能永远无法生育。</p>
+                    <br>
+                    <p>韩的世界瞬间崩塌了。他想起两人曾经约定要组建家庭，要一起抚养孩子长大...这些美好的憧憬似乎都化为了泡影。</p>
+                    <br>
+                    <p>更糟糕的是，韩家族企业面临危机，父亲要求他必须尽快娶妻生子，延续香火。在家族压力和内心痛苦的双重折磨下，韩做出了一个艰难的决定。</p>
+                    <br>
+                    <p>一个雨夜，韩来到医院，看着病床上虚弱的赵，泪水无声滑落。他轻轻握住她的手："对不起，我必须离开你。为了你好，也为了我自己..."</p>
+                    <br>
+                    <p>赵震惊地看着他："你说什么？我们不是说好要一起面对一切吗？"</p>
+                    <br>
+                    <p>韩转过身，不敢直视她的眼睛："忘了我吧。我会安排最好的医疗团队照顾你，但...我们不能再在一起了。"</p>
+                    <br>
+                    <p>说完，他头也不回地离开了医院，任凭大雨浇湿全身。那一刻，他感觉自己正在亲手摧毁最爱的人。</p>
+                </div>
+                
+                <div class="three-falls">
+                    <h3 class="section-title">三落之一：被迫分离</h3>
+                    <p>当韩为了家族责任不得不离开赵的那一刻，他的心碎成了千万片。明知深爱对方，却不得不选择伤害，这种痛苦让他痛不欲生。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 55%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第六页：三落之二 -->
+            <div class="page" id="page-5">
+                <h2 class="page-title">第二落 · 错过重逢</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"原来，我已经错过了最重要的时刻..."</p>
+                    <br>
+                    <p>三年过去了。韩按照家族安排娶了门当户对的千金小姐，表面上过着人人羡慕的生活。但每个夜晚，他都会独自一人来到郊外的樱花林，回忆与赵的点点滴滴。</p>
+                    <br>
+                    <p>直到有一天，他偶然得知赵已经康复，并且即将与一位医生结婚。这个消息如同晴天霹雳，击碎了他最后的幻想。</p>
+                    <br>
+                    <p>韩立刻驱车前往赵的公寓，希望能见她最后一面。当他气喘吁吁地跑到门前，却听到里面传来欢快的笑声。</p>
+                    <br>
+                    <p>透过门缝，他看到赵穿着简单的家居服，正在厨房忙碌。她的脸上洋溢着久违的幸福笑容，那是他多年未曾见过的模样。</p>
+                    <br>
+                    <p>韩的手停在半空，最终缓缓放下。他转身离开，泪水模糊了视线。他满心的话还没来得及说出口，一切已无缝衔接，连遗憾都显得多余。</p>
+                    <br>
+                    <p>原来，在他离开的日子里，是这位医生一直默默照顾赵，帮助她康复，给予她新的希望。而现在，她终于找到了真正的幸福。</p>
+                </div>
+                
+                <div class="three-falls">
+                    <h3 class="section-title">三落之二：错过时机</h3>
+                    <p>当韩得知赵即将结婚的消息时，他意识到自己已经彻底失去了她。即使现在回头，也无法挽回逝去的时光，这种无力感让他备受煎熬。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 50%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第七页：三落之三 -->
+            <div class="page" id="page-6">
+                <h2 class="page-title">第三落 · 释怀告别</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"我释怀了。"</p>
+                    <br>
+                    <p>婚礼前一天，韩终于鼓起勇气给赵打了最后一个电话。电话接通的那一刻，他的声音有些颤抖。</p>
+                    <br>
+                    <p>"赵婧，明天...是你大喜的日子吧？祝你幸福。"</p>
+                    <br>
+                    <p>电话那头沉默了几秒，然后传来赵平静的声音："谢谢。你...也保重。"</p>
+                    <br>
+                    <p>韩深吸一口气："其实我一直想告诉你，当年离开你，是我这辈子最后悔的决定。但我不能耽误你的幸福，所以...我释怀了。"</p>
+                    <br>
+                    <p>挂断电话后，韩独自一人来到他们最初相遇的樱花树下。月光洒落，花瓣随风飘舞，仿佛在诉说着未完的故事。</p>
+                    <br>
+                    <p>他终于明白，有些人注定只能陪你走一段路。即使内心依然爱着，深藏于心，从未停止，但也必须学会放手。</p>
+                    <br>
+                    <p>第二天，他没有出现在婚礼现场。只是在朋友圈发了一张樱花的照片，配文："春山待婧来，可惜...我已不是故人。"</p>
+                </div>
+                
+                <div class="three-falls">
+                    <h3 class="section-title">三落之三：体面告别</h3>
+                    <p>当韩说出"我释怀了"这句话时，他其实并未真正放下。这不过是一句体面的告别，掩盖了内心深处无法愈合的伤痛。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 45%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第八页：内心独白 -->
+            <div class="page" id="page-7">
+                <h2 class="page-title">内心独白 · 从未放下</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"实际上，我从未放下。每一天，心都百感交集，像潮水般起落..."</p>
+                    <br>
+                    <p>五年后的某个春天，韩坐在办公室里，看着窗外盛开的樱花。助理送来一份文件，上面写着"赵氏医疗集团合作意向书"。</p>
+                    <br>
+                    <p>他的手微微颤抖。原来，赵不仅康复了，还创办了自己的医疗集团，专门帮助像她一样的 accident 受害者。</p>
+                    <br>
+                    <p>翻开文件夹，一张照片掉落出来。是赵和丈夫的合影，他们站在一家儿童康复中心前，笑容灿烂。照片背面写着："感谢生命中的每一次相遇，包括你。"</p>
+                    <br>
+                    <p>韩的眼眶湿润了。他终于明白，赵已经真正走出了过去，开始了新的人生。而他自己，却依然被困在那段回忆里。</p>
+                    <br>
+                    <p>他打开抽屉，取出一个精致的盒子。里面是当年没来得及送出的婚戒，还有一叠泛黄的信纸——这些年写给赵却从未寄出的信。</p>
+                    <br>
+                    <p>每一封信都记录着他对她的思念，讲述着生活的点滴，诉说着内心的悔恨。这些文字，是他唯一能寄托情感的方式。</p>
+                    <br>
+                    <p>"今天公司上市了，如果你在，一定会为我高兴吧？"
+                    <br>
+                    "郊外的樱花开了，我一个人去看了，很美。
+                    <br>
+                    "听说你们有了孩子，是个可爱的女儿，真好..."
+                    </p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 40%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第九页：情感交织 -->
+            <div class="page" id="page-8">
+                <h2 class="page-title">情感交织 · 爱与痛</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"他每天都在复杂的情绪里活着，爱与痛交织，回忆与现实撕扯。"</p>
+                    <br>
+                    <p>韩开始频繁做同一个梦。梦里，他和赵站在樱花树下，阳光明媚，微风轻拂。赵转身对他微笑，伸出手："我们一起走吧。"</p>
+                    <br>
+                    <p>每次醒来，枕边都是湿的。他知道自己还爱着她，这份爱从未停止，只是被深深埋藏。</p>
+                    <br>
+                    <p>公司的年会上，有人提议玩"真心话大冒险"。当轮到韩时，同事调皮地问："韩总，这辈子最后悔的事是什么？"</p>
+                    <br>
+                    <p>全场安静下来。韩沉默良久，端起酒杯："我最后悔的，是让最爱的人流着泪离开。"</p>
+                    <br>
+                    <p>那一刻，所有人都看到了这位冷酷总裁眼中的泪光。</p>
+                    <br>
+                    <p>他开始整理自己的情感，写下这部名为《春山待婧来》的小说。每一个字，都是对过去的祭奠，对爱情的致敬。</p>
+                    <br>
+                    <p>"春山待婧来"，多么美的名字。可惜，当春天来临，他等待的人已经不在。而那份深藏心底的爱，也只能随着岁月静静流淌。</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 35%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="nextPage()">
+                        <span>下一页 →</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第十页：最终章 -->
+            <div class="page" id="page-9">
+                <h2 class="page-title">终章 · 春山待婧来</h2>
+                <div class="emotion-indicator">
+                    <div class="emotion-dot joy"></div>
+                    <div class="emotion-dot sorrow active"></div>
+                    <div class="emotion-dot love active"></div>
+                </div>
+                <div class="content">
+                    <p class="highlight">"可那不过是一句体面的告别。实际上，他从未放下。"</p>
+                    <br>
+                    <p>十年后的春天，韩独自一人来到日本京都的哲学之道。这里以樱花闻名，每年春天都吸引无数游客。</p>
+                    <br>
+                    <p>漫步在樱花小径上，他忽然听到一个熟悉的声音："爸爸，你看，樱花好美啊！"</p>
+                    <br>
+                    <p>他猛地回头，看到一个七八岁的小女孩拉着母亲的手。那个身影...是那么熟悉。</p>
+                    <br>
+                    <p>是赵。</p>
+                    <br>
+                    <p>四目相对的瞬间，时间仿佛静止。赵看起来比记忆中更加成熟优雅，眼角多了几道细纹，但眼神依旧明亮。</p>
+                    <br>
+                    <p>"好久不见。"赵微笑着说。</p>
+                    <br>
+                    <p>"好久不见。"韩努力保持镇定，"这是...你的女儿吗？"</p>
+                    <br>
+                    <p>"嗯，今年八岁了。叫樱，因为是在樱花季出生的。"赵摸着女儿的头。</p>
+                    <br>
+                    <p>小女孩好奇地看着韩："叔叔，你也是来看樱花的吗？"</p>
+                    <br>
+                    <p>韩蹲下身，勉强挤出一个笑容："是啊，叔叔最喜欢樱花了。"</p>
+                    <br>
+                    <p>那一刻，他忽然明白，有些人注定只能留在回忆里。即使内心依然爱着，也只能默默祝福。</p>
+                    <br>
+                    <p>当晚，他在日记本上写道："今日重逢，方知释怀非真。春山依旧，待婧已来。而我，只是路过的一阵风。"</p>
+                </div>
+                
+                <div class="emotion-wave">
+                    <div class="wave-progress" style="width: 30%;"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="prevPage()">
+                        <span>← 上一页</span>
+                    </button>
+                    <button class="nav-btn" onclick="resetToFirstPage()" disabled>
+                        <span>回到开头</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>《春山待婧来》&copy; 2025 | 故事灵感源自真实情感经历</p>
+            <p>第 <span id="currentPage">1</span> 页，共 10 页</p>
+        </footer>
+    </div>
+
+    <script>
+        // 创建星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // 随机大小
+                const size = Math.random() * 3 + 1;
+                
+                // 随机动画延迟
+                const delay = Math.random() * 3;
+                
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 页面切换功能
+        let currentPage = 0;
+        const totalPages = 10;
+        
+        function showPage(pageNumber) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach((page, index) => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(`page-${pageNumber}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // 更新页码显示
+            document.getElementById('currentPage').textContent = pageNumber + 1;
+            
+            // 更新导航按钮状态
+            document.querySelector('.nav-btn:first-child').disabled = (pageNumber === 0);
+            document.querySelector('.nav-btn:last-child').disabled = (pageNumber === totalPages - 1);
+            
+            // 更新当前页码
+            currentPage = pageNumber;
+        }
+        
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                showPage(currentPage + 1);
+            }
+        }
+        
+        function prevPage() {
+            if (currentPage > 0) {
+                showPage(currentPage - 1);
+            }
+        }
+        
+        function resetToFirstPage() {
+            showPage(0);
+        }
+        
+        // 初始化
+        window.onload = function() {
+            createStars();
+            showPage(0);
+        };
+        
+        // 添加键盘导航支持
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') {
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                prevPage();
+            }
+        });
+    </script>
+</body>
+</html>
